@@ -1,0 +1,25 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Получить код
+        uses: actions/checkout@v3
+
+      - name: Собрать Docker образ
+        run: docker build -t myapp:${{ github.sha }} .
+
+      - name: Проверить что контейнер запускается
+        run: |
+          docker run -d -p 8080:8080 --name test myapp:${{ github.sha }}
+          sleep 3
+          curl http://localhost:8080
+          docker stop test
